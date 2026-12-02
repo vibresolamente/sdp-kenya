@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { SDP_HEAD_OFFICE } from '@/lib/documentsData';
 
 export const metadata = {
   title: 'Party National Leadership - SDP Kenya',
@@ -22,7 +23,7 @@ export default function LeadershipPage() {
       image: "/pictures/jared omwandasi.png",
       phone: "0725382047",
       email: "sdpkenya@gmail.com",
-      roleDescription: "Chief Administrative Officer and Founder responsible for party operations, statutory compliance with ORPP, and national member mobilization."
+      roleDescription: "Chief Administrative Officer and Founder responsible for party operations, statutory compliance with the Political Parties Act, and national member mobilization."
     },
     {
       name: "Ms Mary Wacuka Kinyua",
@@ -64,7 +65,6 @@ export default function LeadershipPage() {
 
   return (
     <>
-      {/* HERO SECTION */}
       <section className="hero-section" style={{ minHeight: '35vh', backgroundImage: "url('/images/hero.png')" }}>
         <div className="hero-overlay"></div>
         <div className="hero-content">
@@ -73,14 +73,12 @@ export default function LeadershipPage() {
         </div>
       </section>
 
-      {/* LEADERSHIP GRID SECTION */}
       <section className="content-padding">
         <div className="container">
-          {/* FOUNDING OFFICIALS SHOWCASE */}
           <div className="bg-surface" style={{ padding: '40px', borderRadius: '16px', marginBottom: '40px' }}>
             <h2 className="text-white text-center" style={{ marginBottom: '10px' }}>Founding National Officials</h2>
             <p className="text-center lead" style={{ marginBottom: '35px', color: 'rgba(255, 255, 255, 0.9)' }}>
-              Under Constitution Clause 6.7, the original founders of the party are <strong>Mr. Nyumbah Nyanjong&apos;</strong>, <strong>Mr. Jared Dishon Omwandasi</strong>, and <strong>Ms. Mary Wacuka Kinyua</strong>.
+              Under SDP Constitution Clause 6.7, the original founders of the party are <strong>Mr. Nyumbah Nyanjong&apos;</strong>, <strong>Mr. Jared Dishon Omwandasi</strong>, and <strong>Ms. Mary Wacuka Kinyua</strong>.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -118,13 +116,12 @@ export default function LeadershipPage() {
             </div>
           </div>
 
-          {/* ARTICLE 10.1 FULL STATUTORY OFFICIALS STRUCTURE */}
           <div className="bg-surface" style={{ padding: '40px', borderRadius: '16px', marginBottom: '40px' }}>
             <h2 className="text-white text-center" style={{ marginBottom: '8px' }}>
               Article 10.1 - National Officials of the Party
             </h2>
             <p className="lead text-center" style={{ marginBottom: '30px', color: 'rgba(255, 255, 255, 0.9)' }}>
-              In accordance with the SDP Constitution filed with the Registrar of Political Parties (ORPP), the Party shall have the following elected National Officials:
+              In accordance with the SDP Constitution aligned with the Political Parties Act (Cap. 7D / Cap. 70), the Party shall have the following elected National Officials:
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -150,23 +147,27 @@ export default function LeadershipPage() {
             </div>
           </div>
 
-          {/* HEAD OFFICE & ORPP STATUTORY INFORMATION */}
+          {/* HEAD OFFICE & STATUTORY INFORMATION */}
           <div className="bg-surface" style={{ padding: '36px', borderRadius: '16px', background: 'rgba(0, 0, 0, 0.4)' }}>
             <h3 style={{ color: '#ffffff', fontSize: '1.5rem', marginBottom: '16px' }}>🏛️ National Head Office &amp; Statutory Credentials</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6" style={{ fontSize: '1rem', color: 'rgba(255, 255, 255, 0.95)' }}>
               <div>
-                <p><strong>Head Office Location:</strong> Kakamega, Kenya</p>
-                <p><strong>Official Postal Address:</strong> P.O. Box 1559-50100 Kakamega</p>
-                <p><strong>Official Email:</strong> sdpkenya@gmail.com</p>
-                <p><strong>Official Helpline:</strong> 0725 382 047 / 0724 484 592</p>
+                <p><strong>Physical Head Office:</strong> {SDP_HEAD_OFFICE.building}, {SDP_HEAD_OFFICE.street}, {SDP_HEAD_OFFICE.town}</p>
+                <p><strong>Landmarks:</strong> {SDP_HEAD_OFFICE.landmarks}</p>
+                <p><strong>Official Postal Address:</strong> {SDP_HEAD_OFFICE.postalAddress}</p>
+                <p><strong>Official Email:</strong> {SDP_HEAD_OFFICE.email}</p>
+                <p><strong>Official Helpline:</strong> {SDP_HEAD_OFFICE.phone}</p>
               </div>
               <div>
-                <p><strong>ORPP Submission Ref:</strong> SDP/C&amp;N/Vol.1/11/06</p>
-                <p><strong>Filing Date:</strong> 27th November 2024</p>
-                <p><strong>Regulatory Body:</strong> Office of the Registrar of Political Parties (ORPP)</p>
-                <p className="mt-3">
-                  <a href="https://orpp.or.ke/" target="_blank" rel="noopener noreferrer" className="cta-button" style={{ fontSize: '0.9rem', padding: '8px 16px', display: 'inline-block' }}>
-                    Verify on ORPP Portal (orpp.or.ke)
+                <p><strong>ORPP Submission Ref:</strong> {SDP_HEAD_OFFICE.orppRef}</p>
+                <p><strong>Filing Date:</strong> {SDP_HEAD_OFFICE.filingDate}</p>
+                <p><strong>Regulatory Framework:</strong> Political Parties Act (Cap. 7D / Cap. 70) &amp; ORPP Guidelines</p>
+                <p className="mt-3" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                  <Link href="/contact#head-office-map" className="cta-button" style={{ fontSize: '0.9rem', padding: '8px 16px' }}>
+                    📍 View Kakamega Head Office Map
+                  </Link>
+                  <a href="https://orpp.or.ke/" target="_blank" rel="noopener noreferrer" className="cta-button" style={{ fontSize: '0.9rem', padding: '8px 16px', background: '#0077aa' }}>
+                    Verify on ORPP Portal
                   </a>
                 </p>
               </div>

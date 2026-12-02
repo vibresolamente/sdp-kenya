@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Montserrat, Roboto } from "next/font/google";
 import "./globals.css";
-import "../design.css"; // design system
-import TopBar from '@/components/TopBar';
+import "../design.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import AccessibilityWidget from "@/components/AccessibilityWidget";
+import { LanguageProvider } from "@/lib/LanguageContext";
 
 const montserrat = Montserrat({
   variable: "--font-heading",
@@ -24,8 +25,6 @@ export const metadata: Metadata = {
   description: "The Social Democratic Party of Kenya: Dedicated to integrity, opportunity, and the rule of law.",
 };
 
-import { LanguageProvider } from "@/lib/LanguageContext";
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -40,10 +39,11 @@ export default function RootLayout({
       <body className={`${montserrat.variable} ${roboto.variable} min-h-screen flex flex-col`}>
         <LanguageProvider>
           <Header />
-          <main className="flex-grow">
+          <main id="main-content" className="flex-grow" tabIndex={-1}>
             {children}
           </main>
           <Footer />
+          <AccessibilityWidget />
         </LanguageProvider>
       </body>
     </html>

@@ -1,12 +1,16 @@
 "use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
+import { useMemo, useState } from 'react';
+import { KENYA_COUNTIES, getConstituenciesByCounty } from '@/lib/registrationData';
 
 export default function VolunteerPage() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [county, setCounty] = useState('');
+  const [constituency, setConstituency] = useState('');
+
+  const constituencies = useMemo(() => getConstituenciesByCounty(county), [county]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -17,13 +21,13 @@ export default function VolunteerPage() {
     const formData = new FormData(form);
 
     const payload = {
-      name:         formData.get('name') as string,
-      email:        formData.get('email') as string,
-      phone:        formData.get('phone') as string,
-      county:       formData.get('county') as string,
-      constituency: formData.get('constituency') as string,
-      role:         formData.get('role') as string,
-      skills:       formData.get('skills') as string,
+      name: formData.get('name') as string,
+      email: formData.get('email') as string,
+      phone: formData.get('phone') as string,
+      county,
+      constituency,
+      role: formData.get('role') as string,
+      skills: formData.get('skills') as string,
     };
 
     try {
@@ -36,6 +40,8 @@ export default function VolunteerPage() {
       if (res.ok) {
         setSubmitted(true);
         form.reset();
+        setCounty('');
+        setConstituency('');
       } else {
         const data = await res.json();
         setErrorMsg(data.error || 'Submission failed. Please try again.');
@@ -46,7 +52,6 @@ export default function VolunteerPage() {
       setLoading(false);
     }
   };
-
 
   return (
     <>
@@ -61,7 +66,6 @@ export default function VolunteerPage() {
       <section className="content-padding">
         <div className="container">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Info Column */}
             <div className="bg-surface" style={{ padding: '32px', borderRadius: '16px' }}>
               <h2 style={{ color: '#ffeb3b', fontSize: '1.6rem', marginBottom: '14px' }}>Why Volunteer?</h2>
               <p style={{ fontSize: '1.05rem', color: '#ffffff', lineHeight: '1.6', marginBottom: '20px' }}>
@@ -77,7 +81,6 @@ export default function VolunteerPage() {
               </ul>
             </div>
 
-            {/* Form Column */}
             <div className="bg-surface" style={{ padding: '32px', borderRadius: '16px' }}>
               {submitted ? (
                 <div className="text-center" style={{ padding: '30px', background: 'rgba(0,0,0,0.4)', borderRadius: '12px', border: '1px solid #3cd070' }}>
@@ -93,17 +96,37 @@ export default function VolunteerPage() {
                 <>
                   <h2 style={{ color: '#ffffff', marginBottom: '16px' }}>Volunteer Registration</h2>
                   <form onSubmit={handleSubmit} className="contact-form">
-                    <input type="text" name="name" placeholder="Full Name" required />
-                    <input type="email" name="email" placeholder="Email Address" required />
-                    <input type="tel" name="phone" placeholder="Phone Number" required />
-                    
+                    <input type="text" name="name" placeholder="Full Name *" required />
+                    <input type="email" name="email" placeholder="Email Address *" required />
+                    <input type="tel" name="phone" placeholder="Phone Number (e.g. 0712345678) *" maxLength={15} required />
+
                     <div className="flex flex-col md:flex-row gap-4">
-                      <input type="text" name="county" placeholder="County" required className="w-full md:w-1/2" />
-                      <input type="text" name="constituency" placeholder="Constituency" required className="w-full md:w-1/2" />
+                      <select
+                        value={county}
+                        onChange={(e) => {
+                          setCounty(e.target.value);
+                          setConstituency('');
+                        }}
+                        required
+                        className="w-full md:w-1/2"
+                      >
+                        <option value="">Select County *</option>
+                        {KENYA_COUNTIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                      <select
+                        value={constituency}
+                        onChange={(e) => setConstituency(e.target.value)}
+                        disabled={!county}
+                        required
+                        className="w-full md:w-1/2"
+                      >
+                        <option value="">Select Constituency *</option>
+                        {constituencies.map((co) => <option key={co} value={co}>{co}</option>)}
+                      </select>
                     </div>
 
                     <select name="role" required style={{ color: '#000', margin: '12px 0' }}>
-                      <option value="">Select Primary Volunteer Role</option>
+                      <option value="">Select Primary Volunteer Role *</option>
                       <option value="Grassroots Mobilization">Grassroots Mobilization</option>
                       <option value="Digital Media & Content">Digital Media &amp; Content</option>
                       <option value="Polling Agent / Election Monitoring">Polling Agent / Election Monitoring</option>

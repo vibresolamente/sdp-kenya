@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/lib/LanguageContext';
+import FaqSection from '@/components/FaqSection';
 
 export default function Home() {
   const { t } = useLanguage();
@@ -25,9 +26,11 @@ export default function Home() {
                 <p>{t('hero_desc')}</p>
                 <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '20px' }}>
                   <Link href="/join-us" className="cta-button">{t('btn_join_today')}</Link>
-                  {/* Documents button with PINK background and BLACK writing as requested */}
                   <Link href="/documents" className="cta-button" style={{ background: '#ff1493', color: '#000000', fontWeight: 'bold' }}>
                     {t('btn_orpp_docs')}
+                  </Link>
+                  <Link href="/search" className="cta-button" style={{ background: 'rgba(0,0,0,0.65)', border: '1.5px solid #3bd8f7', color: '#ffffff' }}>
+                    🔍 Search Party Portal
                   </Link>
                 </div>
             </div>
@@ -44,7 +47,7 @@ export default function Home() {
                       SDP Kenya Statutory <span className="animated-accent">Identity &amp; Symbols</span>
                     </h2>
                     <p className="lead" style={{ maxWidth: '750px', margin: '0 auto', color: 'rgba(255,255,255,0.9)' }}>
-                      Registered under the Political Parties Act, 2011 &amp; ORPP statutory regulatory guidelines.
+                      Registered under the Political Parties Act (Cap. 7D / Cap. 70) and compliant with the Data Protection Act &amp; ORPP regulatory guidelines.
                     </p>
                 </div>
 
@@ -60,7 +63,7 @@ export default function Home() {
                         
                         {/* Slide 1: Ideology */}
                         <div style={{ flex: '0 0 100%', width: '100%', height: '100%', display: 'flex', justifyContent: 'center', padding: '0 15px' }}>
-                            <div className="bg-surface p-8 rounded-2xl border border-white/20 text-center" style={{ maxWidth: '600px', width: '100%', boxShadow: '0 8px 24px rgba(0,0,0,0.3)', backdropFilter: 'blur(10px)', animation: 'slideInLeft 1s ease-out forwards', animationDelay: '0s' }}>
+                            <div className="bg-surface p-8 rounded-2xl border border-white/20 text-center" style={{ maxWidth: '600px', width: '100%', boxShadow: '0 8px 24px rgba(0,0,0,0.3)', backdropFilter: 'blur(10px)' }}>
                                 <div style={{ fontSize: '3rem', marginBottom: '12px' }}>⚖️</div>
                                 <span style={{ fontSize: '0.85rem', color: '#ffeb3b', fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase' }}>1. Party Ideology</span>
                                 <h3 style={{ fontSize: '1.6rem', color: '#ffffff', marginTop: '8px', marginBottom: '12px', fontWeight: 800 }}>Democratic Socialism</h3>
@@ -72,7 +75,7 @@ export default function Home() {
 
                         {/* Slide 2: Symbol */}
                         <div style={{ flex: '0 0 100%', width: '100%', height: '100%', display: 'flex', justifyContent: 'center', padding: '0 15px' }}>
-                            <div className="bg-surface p-8 rounded-2xl border border-white/20 text-center" style={{ maxWidth: '600px', width: '100%', boxShadow: '0 8px 24px rgba(0,0,0,0.3)', backdropFilter: 'blur(10px)', animation: 'slideInLeft 1s ease-out forwards', animationDelay: '0.2s' }}>
+                            <div className="bg-surface p-8 rounded-2xl border border-white/20 text-center" style={{ maxWidth: '600px', width: '100%', boxShadow: '0 8px 24px rgba(0,0,0,0.3)', backdropFilter: 'blur(10px)' }}>
                                 <div style={{
                                     width: '72px',
                                     height: '72px',
@@ -99,7 +102,7 @@ export default function Home() {
 
                         {/* Slide 3: Slogan */}
                         <div style={{ flex: '0 0 100%', width: '100%', height: '100%', display: 'flex', justifyContent: 'center', padding: '0 15px' }}>
-                            <div className="bg-surface p-8 rounded-2xl border border-white/20 text-center" style={{ maxWidth: '600px', width: '100%', boxShadow: '0 8px 24px rgba(0,0,0,0.3)', backdropFilter: 'blur(10px)', animation: 'slideInLeft 1s ease-out forwards', animationDelay: '0.4s' }}>
+                            <div className="bg-surface p-8 rounded-2xl border border-white/20 text-center" style={{ maxWidth: '600px', width: '100%', boxShadow: '0 8px 24px rgba(0,0,0,0.3)', backdropFilter: 'blur(10px)' }}>
                                 <div style={{ fontSize: '3rem', marginBottom: '12px' }}>📢</div>
                                 <span style={{ fontSize: '0.85rem', color: '#ff69b4', fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase' }}>3. Official Slogan</span>
                                 <h3 style={{ fontSize: '1.6rem', color: '#ff0090', marginTop: '8px', marginBottom: '12px', fontWeight: 900 }}>Change – Mageuzi</h3>
@@ -111,7 +114,7 @@ export default function Home() {
 
                         {/* Slide 4: Motto */}
                         <div style={{ flex: '0 0 100%', width: '100%', height: '100%', display: 'flex', justifyContent: 'center', padding: '0 15px' }}>
-                            <div className="bg-surface p-8 rounded-2xl border border-white/20 text-center" style={{ maxWidth: '600px', width: '100%', boxShadow: '0 8px 24px rgba(0,0,0,0.3)', backdropFilter: 'blur(10px)', animation: 'slideInLeft 1s ease-out forwards', animationDelay: '0.6s' }}>
+                            <div className="bg-surface p-8 rounded-2xl border border-white/20 text-center" style={{ maxWidth: '600px', width: '100%', boxShadow: '0 8px 24px rgba(0,0,0,0.3)', backdropFilter: 'blur(10px)' }}>
                                 <div style={{ fontSize: '3rem', marginBottom: '12px' }}>⏳</div>
                                 <span style={{ fontSize: '0.85rem', color: '#3cd070', fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase' }}>4. Official Motto</span>
                                 <h3 style={{ fontSize: '1.6rem', color: '#3cd070', marginTop: '8px', marginBottom: '12px', fontWeight: 800 }}>Time Has Come – Wakati Umefika</h3>
@@ -123,7 +126,7 @@ export default function Home() {
 
                         {/* Slide 5: Salute */}
                         <div style={{ flex: '0 0 100%', width: '100%', height: '100%', display: 'flex', justifyContent: 'center', padding: '0 15px' }}>
-                            <div className="bg-surface p-8 rounded-2xl border border-white/20 text-center" style={{ maxWidth: '600px', width: '100%', boxShadow: '0 8px 24px rgba(0,0,0,0.3)', backdropFilter: 'blur(10px)', animation: 'slideInLeft 1s ease-out forwards', animationDelay: '0.8s' }}>
+                            <div className="bg-surface p-8 rounded-2xl border border-white/20 text-center" style={{ maxWidth: '600px', width: '100%', boxShadow: '0 8px 24px rgba(0,0,0,0.3)', backdropFilter: 'blur(10px)' }}>
                                 <div style={{ fontSize: '3rem', marginBottom: '12px' }}>✋</div>
                                 <span style={{ fontSize: '0.85rem', color: '#3bd8f7', fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase' }}>5. Official Salute</span>
                                 <h3 style={{ fontSize: '1.6rem', color: '#ffffff', marginTop: '8px', marginBottom: '12px', fontWeight: 800 }}>Open Hand and Palm Raised</h3>
@@ -135,7 +138,7 @@ export default function Home() {
 
                         {/* Slide 6: Colours */}
                         <div style={{ flex: '0 0 100%', width: '100%', height: '100%', display: 'flex', justifyContent: 'center', padding: '0 15px' }}>
-                            <div className="bg-surface p-8 rounded-2xl border border-white/20 text-center" style={{ maxWidth: '600px', width: '100%', boxShadow: '0 8px 24px rgba(0,0,0,0.3)', backdropFilter: 'blur(10px)', animation: 'slideInLeft 1s ease-out forwards', animationDelay: '1s' }}>
+                            <div className="bg-surface p-8 rounded-2xl border border-white/20 text-center" style={{ maxWidth: '600px', width: '100%', boxShadow: '0 8px 24px rgba(0,0,0,0.3)', backdropFilter: 'blur(10px)' }}>
                                 <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '12px' }}>
                                     <span style={{ width: '26px', height: '26px', borderRadius: '50%', background: '#ff0090', border: '2px solid #ffffff' }} title="Pink"></span>
                                     <span style={{ width: '26px', height: '26px', borderRadius: '50%', background: '#ffffff', border: '2px solid #cbd5e0' }} title="White"></span>
@@ -155,66 +158,13 @@ export default function Home() {
 
                     </div>
 
-                    {/* Navigation controls */}
-                    <button 
-                        onClick={() => setActiveSlide((prev) => (prev - 1 + 6) % 6)}
-                        style={{
-                            position: 'absolute',
-                            left: '5px',
-                            top: '50%',
-                            transform: 'translateY(-50%)',
-                            background: 'rgba(0,0,0,0.5)',
-                            color: '#fff',
-                            border: '1px solid rgba(255,255,255,0.25)',
-                            width: '40px',
-                            height: '40px',
-                            borderRadius: '50%',
-                            cursor: 'pointer',
-                            fontSize: '1.2rem',
-                            display: 'none', // Hide horizontal arrows since it's vertical now
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            zIndex: 10,
-                            transition: 'background 0.2s'
-                        }}
-                        onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,0,144,0.6)'}
-                        onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(0,0,0,0.5)'}
-                    >
-                        ⟨
-                    </button>
-                    <button 
-                        onClick={() => setActiveSlide((prev) => (prev + 1) % 6)}
-                        style={{
-                            position: 'absolute',
-                            right: '5px',
-                            top: '50%',
-                            transform: 'translateY(-50%)',
-                            background: 'rgba(0,0,0,0.5)',
-                            color: '#fff',
-                            border: '1px solid rgba(255,255,255,0.25)',
-                            width: '40px',
-                            height: '40px',
-                            borderRadius: '50%',
-                            cursor: 'pointer',
-                            fontSize: '1.2rem',
-                            display: 'none', // Hide horizontal arrows since it's vertical now
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            zIndex: 10,
-                            transition: 'background 0.2s'
-                        }}
-                        onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,0,144,0.6)'}
-                        onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(0,0,0,0.5)'}
-                    >
-                        ⟩
-                    </button>
-
                     {/* Pagination indicators */}
                     <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '24px' }}>
                         {[0, 1, 2, 3, 4, 5].map((index) => (
                             <button
                                 key={index}
                                 onClick={() => setActiveSlide(index)}
+                                aria-label={`Show party identity slide ${index + 1}`}
                                 style={{
                                     width: activeSlide === index ? '28px' : '8px',
                                     height: '8px',
@@ -231,25 +181,28 @@ export default function Home() {
             </div>
         </section>
 
-        {/* SECTION: JOIN SDP SPACE */}
-        <section className="join-sdp-banner content-padding" style={{ background: 'rgba(0, 0, 0, 0.4)', borderTop: '2px solid #ff1493', borderBottom: '2px solid #ff1493', textAlign: 'center' }}>
+        {/* SECTION: PROMINENT JOIN SDP CTA BANNER */}
+        <section className="join-sdp-banner content-padding" style={{ background: 'rgba(0, 0, 0, 0.45)', borderTop: '2px solid #ff1493', borderBottom: '2px solid #ff1493', textAlign: 'center' }}>
             <div className="container">
-                <h2 style={{ fontSize: '2.8rem', marginBottom: '16px', color: '#ffffff', fontWeight: 800 }}>{t('join_banner_title')}</h2>
-                <p style={{ fontSize: '1.35rem', maxWidth: '800px', margin: '0 auto 28px', color: '#ffffff', fontWeight: 600, lineHeight: 1.6 }}>
-                    {t('join_banner_quote')}
+                <span style={{ background: '#ff0090', color: '#ffffff', padding: '4px 14px', borderRadius: '999px', fontSize: '0.8rem', fontWeight: 800, letterSpacing: '1px', textTransform: 'uppercase' }}>
+                  2-Step Guided Registration
+                </span>
+                <h2 style={{ fontSize: '2.8rem', marginTop: '14px', marginBottom: '14px', color: '#ffffff', fontWeight: 800 }}>{t('join_banner_title')}</h2>
+                <p style={{ fontSize: '1.25rem', maxWidth: '780px', margin: '0 auto 28px', color: '#ffffff', fontWeight: 500, lineHeight: 1.6 }}>
+                    {t('join_banner_quote')} Run a quick pre-registration party check, then complete your Form PPM1 digital credential in under 3 minutes.
                 </p>
                 <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexWrap: 'wrap' }}>
-                  <Link href="/join-us" className="cta-button" style={{ fontSize: '1.1rem', padding: '14px 32px' }}>
-                    {t('btn_active_signup')}
+                  <Link href="/join-us" className="cta-button" style={{ fontSize: '1.1rem', padding: '16px 36px' }}>
+                    ✍️ {t('btn_active_signup')}
                   </Link>
-                  <Link href="/membership" className="cta-button" style={{ background: 'transparent', border: '2px solid #ffffff', color: '#ffffff', fontSize: '1.1rem', padding: '14px 28px' }}>
-                    {t('btn_membership_portal')}
+                  <Link href="/membership" className="cta-button" style={{ background: 'transparent', border: '2px solid #ffffff', color: '#ffffff', fontSize: '1.05rem', padding: '14px 28px' }}>
+                    🔐 {t('btn_membership_portal')}
                   </Link>
                 </div>
             </div>
         </section>
 
-        {/* SECTION 2: ABOUT US / MISSION & ORPP STATUTORY FILINGS */}
+        {/* SECTION 2: ABOUT US / MISSION & SDP DOCUMENTS */}
         <section id="about" className="about-section content-padding">
             <div className="container bg-surface" style={{ padding: '40px', borderRadius: '16px' }}>
                 <h2 className="text-white text-center">{t('about_title')}</h2>
@@ -283,7 +236,6 @@ export default function Home() {
                     <p style={{ fontSize: '0.92rem', color: 'rgba(255,255,255,0.9)', marginBottom: '16px' }}>
                       {t('card_orpp_desc')}
                     </p>
-                    {/* ORPP Portal button in BLACK writing & background for high visibility */}
                     <a href="https://orpp.or.ke/" target="_blank" rel="noopener noreferrer" className="cta-button" style={{ background: '#000000', color: '#ffffff', fontWeight: '900', fontSize: '0.88rem', padding: '10px 20px', border: '1px solid #ffffff' }}>
                       {t('btn_visit_orpp')}
                     </a>
@@ -301,35 +253,38 @@ export default function Home() {
                         <i className="fas fa-handshake icon-large"></i>
                         <h3>Economic Justice &amp; Opportunity</h3>
                         <p>Restructure the economy to ensure fair wages and sustainable growth for all.</p>
-                        <Link href="/our-plan" className="read-more-link">Learn More</Link>
+                        <Link href="/manifesto" className="read-more-link">Read Manifesto</Link>
                     </div>
                     <div className="pillar-card">
                         <i className="fas fa-gavel icon-large"></i>
                         <h3>Accountable Governance</h3>
                         <p>Zero tolerance for corruption. We will strengthen independent institutions.</p>
-                        <Link href="/our-plan" className="read-more-link">Learn More</Link>
+                        <Link href="/manifesto" className="read-more-link">Read Manifesto</Link>
                     </div>
                     <div className="pillar-card">
                         <i className="fas fa-heartbeat icon-large"></i>
                         <h3>Universal Quality Healthcare</h3>
                         <p>Guarantee equitable access to comprehensive, high-quality medical services.</p>
-                        <Link href="/our-plan" className="read-more-link">Learn More</Link>
+                        <Link href="/manifesto" className="read-more-link">Read Manifesto</Link>
                     </div>
                     <div className="pillar-card">
                         <i className="fas fa-graduation-cap icon-large"></i>
                         <h3>Future-Ready Education &amp; Skills</h3>
                         <p>Investing heavily in digital literacy and TVET to equip the youth for the global economy.</p>
-                        <Link href="/our-plan" className="read-more-link">Learn More</Link>
+                        <Link href="/manifesto" className="read-more-link">Read Manifesto</Link>
                     </div>
                     <div className="pillar-card">
                         <i className="fas fa-leaf icon-large"></i>
                         <h3>Sustainable Development &amp; Climate Action</h3>
                         <p>Championing environmental stewardship and securing a healthy planet for future generations.</p>
-                        <Link href="/our-plan" className="read-more-link">Learn More</Link>
+                        <Link href="/manifesto" className="read-more-link">Read Manifesto</Link>
                     </div>
                 </div>
             </div>
         </section>
+
+        {/* SECTION 4: FREQUENTLY ASKED QUESTIONS (FAQ) */}
+        <FaqSection />
     </>
   );
 }

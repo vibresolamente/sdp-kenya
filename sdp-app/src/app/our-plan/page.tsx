@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import FaqSection from '@/components/FaqSection';
 
 export const metadata = {
   title: 'Our Plan - SDP Kenya',
@@ -13,7 +14,7 @@ export default function OurPlanPage() {
     },
     {
       title: "2. Accountable Democratic Governance",
-      desc: "Zero-tolerance anti-corruption policy, independent judicial funding, devolution strengthening, and full compliance with ORPP and IPPMS statutory standards."
+      desc: "Zero-tolerance anti-corruption policy, independent judicial funding, devolution strengthening, and full compliance with the Political Parties Act (Cap. 7D / Cap. 70) and ORPP standards."
     },
     {
       title: "3. Universal High-Quality Healthcare",
@@ -35,7 +36,7 @@ export default function OurPlanPage() {
         <div className="hero-overlay"></div>
         <div className="hero-content">
           <h1>Our <span className="highlight-magenta animated-accent">Plan</span></h1>
-          <p>Policy Manifesto &amp; National Development Blueprint for Kenya.</p>
+          <p>Policy Manifesto &amp; National Development Blueprint of the Social Democratic Party of Kenya (SDP).</p>
         </div>
       </section>
 
@@ -62,13 +63,21 @@ export default function OurPlanPage() {
             ))}
           </div>
 
-          <div className="text-center">
-            <Link href="/join-us" className="cta-button" style={{ fontSize: '1.1rem', padding: '12px 28px' }}>
-              Join SDP &amp; Help Build This Plan
+          <div className="text-center" style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Link href="/manifesto" className="cta-button" style={{ fontSize: '1rem', padding: '12px 26px', background: '#0077aa' }}>
+              📋 Read Full Actionable Manifesto
+            </Link>
+            <Link href="/join-us" className="cta-button" style={{ fontSize: '1rem', padding: '12px 26px' }}>
+              ✍️ Join SDP &amp; Help Build This Plan
             </Link>
           </div>
         </div>
       </section>
+
+      <FaqSection
+        title="Plan & Membership Frequently Asked Questions"
+        subtitle="Answers for prospective members exploring SDP Kenya's policies, Form PPM1 requirements, and governance."
+      />
     </>
   );
 }

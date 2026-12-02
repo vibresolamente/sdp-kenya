@@ -52,11 +52,12 @@ export default function Footer() {
                 <div className="footer-col">
                     <h4 className="footer-title">{t('footer_headoffice_title')}</h4>
                     <ul className="footer-list">
-                        <li><strong>Head Office:</strong> Kakamega, Kenya</li>
+                        <li><strong>Physical Address:</strong> Lwande Apartment, Room 52, Along Kakamega–Kisumu Highway, Kakamega</li>
                         <li><strong>Mailing Address:</strong> P.O. Box 1559-50100 Kakamega</li>
                         <li><strong>Email:</strong> <a href="mailto:sdpkenya@gmail.com">sdpkenya@gmail.com</a></li>
-                        <li><strong>Phone:</strong> 0725382047 / 0724484592</li>
-                        <li><strong>ORPP Ref:</strong> SDP/C&amp;N/Vol.1/11/06</li>
+                        <li><strong>ICT Support:</strong> <Link href="/contact#ict-support">Contact ICT &amp; Governance Team</Link></li>
+                        <li><strong>Phone:</strong> 0725 382 047 / 0724 484 592</li>
+                        <li><strong>Filing Ref:</strong> SDP/C&amp;N/Vol.1/11/06</li>
                     </ul>
                 </div>
 
@@ -66,7 +67,10 @@ export default function Footer() {
                     <ul className="footer-list">
                         <li><Link href="/">{t('nav_home')}</Link></li>
                         <li><Link href="/our-plan">{t('nav_our_plan')}</Link></li>
+                        <li><Link href="/manifesto">{t('nav_manifesto')}</Link></li>
                         <li><Link href="/documents">{t('nav_documents')}</Link></li>
+                        <li><Link href="/search">🔍 {t('nav_search')}</Link></li>
+                        <li><Link href="/#faq">FAQs</Link></li>
                         <li><Link href="/leadership">{t('nav_leadership')}</Link></li>
                         <li><Link href="/forms">{t('nav_forms')}</Link></li>
                         <li><Link href="/contact">{t('nav_contact')}</Link></li>
@@ -82,10 +86,10 @@ export default function Footer() {
                     <h4 className="footer-title">{t('footer_follow_title')}</h4>
                     <ul className="footer-list social-list">
                         <li><a href="https://facebook.com/SDPKenya" target="_blank" rel="noopener noreferrer"><i className="fab fa-facebook-f"></i> Facebook (SDPKenya)</a></li>
-                        <li><a href="https://x.com/SDPKenya" target="_blank" rel="noopener noreferrer"><i className="fab fa-twitter"></i> X / Twitter (SDPKenya)</a></li>
+                        <li><a href="https://x.com/SDPKenya" target="_blank" rel="noopener noreferrer"><i className="fab fa-twitter"></i> X / Twitter (@SDPKenya)</a></li>
                         <li><a href="https://instagram.com/SDPKenya" target="_blank" rel="noopener noreferrer"><i className="fab fa-instagram"></i> Instagram (SDPKenya)</a></li>
                         <li><a href="https://linkedin.com/company/SDPKenya" target="_blank" rel="noopener noreferrer"><i className="fab fa-linkedin-in"></i> LinkedIn (SDPKenya)</a></li>
-                        <li><a href="https://tiktok.com/@SDPKenya" target="_blank" rel="noopener noreferrer"><i className="fab fa-tiktok"></i> TikTok (SDPKenya)</a></li>
+                        <li><a href="https://tiktok.com/@SDPKenya" target="_blank" rel="noopener noreferrer"><i className="fab fa-tiktok"></i> TikTok (@SDPKenya)</a></li>
                     </ul>
                 </div>
             </div>

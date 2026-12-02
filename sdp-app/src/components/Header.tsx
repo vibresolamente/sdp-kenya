@@ -51,7 +51,11 @@ export default function Header() {
 
     return (
         <header className="site-header">
-            {/* TOP ACCESS UTILITY BAR (Compact minimal width, white background, black text) */}
+            <a href="#main-content" className="skip-to-content">
+                Skip to main content
+            </a>
+
+            {/* TOP ACCESS UTILITY BAR */}
             <div className="top-utility-bar">
                 <div className="container-fluid header-container-compact">
                     <div className="top-bar-left">
@@ -70,7 +74,12 @@ export default function Header() {
                         >
                             {t('orpp_portal')}
                         </a>
-                        <select className="language-selector" value={lang} onChange={handleLanguageChange}>
+                        <select
+                          aria-label="Select Language"
+                          className="language-selector"
+                          value={lang}
+                          onChange={handleLanguageChange}
+                        >
                             <option value="en">English</option>
                             <option value="sw">Kiswahili</option>
                         </select>
@@ -79,10 +88,9 @@ export default function Header() {
                 </div>
             </div>
 
-            {/* MAIN BRAND & NAVIGATION HEADER (Compact height, pushed far left) */}
+            {/* MAIN BRAND & NAVIGATION HEADER */}
             <div className="main-nav-bar">
                 <div className="container-fluid header-container-compact nav-wrapper">
-                    {/* Logo and Slogan Group (Pushed Far Left) */}
                     <div className="brand-group-left">
                         <Link href="/" className="header-logo" onClick={closeNav}>
                             <Image
@@ -105,20 +113,21 @@ export default function Header() {
                         </div>
                     </div>
 
-                    {/* Navigation Menu - 10 Links */}
-                    <nav className={`header-nav ${navOpen ? 'nav-open' : ''}`}>
+                    {/* Navigation Menu with Dedicated Search & Manifesto Links */}
+                    <nav aria-label="Main Navigation" className={`header-nav ${navOpen ? 'nav-open' : ''}`}>
                         <ul>
                             <li><Link href="/" className={isActive('/')} onClick={closeNav}>{t('nav_home')}</Link></li>
                             <li><Link href="/our-plan" className={isActive('/our-plan')} onClick={closeNav}>{t('nav_our_plan')}</Link></li>
+                            <li><Link href="/manifesto" className={isActive('/manifesto')} onClick={closeNav}>{t('nav_manifesto')}</Link></li>
                             <li><Link href="/documents" className={isActive('/documents')} onClick={closeNav}>{t('nav_documents')}</Link></li>
+                            <li><Link href="/search" className={isActive('/search')} onClick={closeNav}>🔍 {t('nav_search')}</Link></li>
                             <li><Link href="/leadership" className={isActive('/leadership')} onClick={closeNav}>{t('nav_leadership')}</Link></li>
-                            <li><Link href="/forms" className={isActive('/forms')} onClick={closeNav}>{t('nav_forms')}</Link></li>
                             <li><Link href="/contact" className={isActive('/contact')} onClick={closeNav}>{t('nav_contact')}</Link></li>
                             <li><Link href="/privacy" className={isActive('/privacy')} onClick={closeNav}>{t('nav_privacy')}</Link></li>
-                            <li><Link href="/join-us" className={isActive('/join-us')} onClick={closeNav}>{t('nav_join_us')}</Link></li>
+                            <li><Link href="/join-us" className={`cta-nav-button ${isActive('/join-us')}`} onClick={closeNav}>{t('nav_join_us')}</Link></li>
                             <li><Link href="/membership" className={isActive('/membership')} onClick={closeNav}>{t('nav_membership')}</Link></li>
                             <li><Link href="/volunteer" className={isActive('/volunteer')} onClick={closeNav}>{t('nav_volunteer')}</Link></li>
-                            <li><Link href="/media" className={isActive('/media')} onClick={closeNav}>Media / Gallery</Link></li>
+                            <li><Link href="/media" className={isActive('/media')} onClick={closeNav}>Media</Link></li>
                         </ul>
                     </nav>
 
@@ -129,6 +138,7 @@ export default function Header() {
                             className="contrast-toggle-btn" 
                             onClick={toggleHighContrast} 
                             aria-label="Toggle High Contrast Mode"
+                            title="Toggle High Contrast Mode"
                         >
                             <i className="fas fa-adjust"></i> 
                         </button>
