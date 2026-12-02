@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
-import AdminUploadPage from './upload/page';
 import {
   DIASPORA_COUNTRIES,
   ETHNICITIES,
@@ -69,11 +68,26 @@ export default function AdminDashboard() {
   const [media, setMedia] = useState<any[]>([]);
   const [docRequests, setDocRequests] = useState<any[]>([]);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
+  const [adminUsers, setAdminUsers] = useState<any[]>([]);
+
+  // Register Authorized Admin User state
+  const [newAdminName, setNewAdminName] = useState('');
+  const [newAdminEmail, setNewAdminEmail] = useState('');
+  const [newAdminRole, setNewAdminRole] = useState<'admin' | 'registration_clerk'>('admin');
+  const [createdAdminInfo, setCreatedAdminInfo] = useState<{ name: string; email: string; role: string; generatedPassword: string } | null>(null);
+
+  // Merged Media & Device Upload state
+  const [mediaTitle, setMediaTitle] = useState('');
+  const [mediaType, setMediaType] = useState('picture');
+  const [mediaDesc, setMediaDesc] = useState('');
+  const [mediaFile, setMediaFile] = useState<File | null>(null);
+  const [mediaUploading, setMediaUploading] = useState(false);
+  const [mediaMsg, setMediaMsg] = useState('');
 
   const [revealedMap, setRevealedMap] = useState<Record<number, { id_number: string; phone: string; email: string; ncpwd_number: string }>>({});
 
   const [activeTab, setActiveTab] = useState<
-    'members' | 'contacts' | 'volunteers' | 'doc_requests' | 'audit_logs' | 'governance' | 'media' | 'upload' | 'add_member'
+    'members' | 'contacts' | 'volunteers' | 'doc_requests' | 'audit_logs' | 'governance' | 'media' | 'add_member'
   >('members');
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -118,6 +132,7 @@ export default function AdminDashboard() {
         setMedia(data.media || []);
         setDocRequests(data.docRequests || []);
         setAuditLogs(data.auditLogs || []);
+        setAdminUsers(data.adminUsers || []);
         setIsAuthenticated(true);
       } else {
         setIsAuthenticated(false);
@@ -209,6 +224,111 @@ export default function AdminDashboard() {
       }
     } catch {
       alert('Network error');
+    }
+  };
+
+  const handleDeleteRecord = async (table: 'members' | 'contacts' | 'volunteers', id: number, label: string) => {
+    if (!window.confirm(`Delete ${table} record "${label}"? (It will be archived so you can retrieve it later.)`)) return;
+    const res = await fetch('/api/admin/audit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'delete_record', table, id }),
+    });
+    if (res.ok) fetchData();
+    else {
+      const d = await res.json();
+      alert(d.error || 'Delete failed');
+    }
+  };
+
+  const handleClearTable = async (table: 'members' | 'contacts' | 'volunteers') => {
+    if (!window.confirm(`Delete ALL ${table} records? (They will be archived so you can retrieve them later.)`)) return;
+    const res = await fetch('/api/admin/audit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'clear_table', table }),
+    });
+    if (res.ok) fetchData();
+    else {
+      const d = await res.json();
+      alert(d.error || 'Clear failed');
+    }
+  };
+
+  const handleRestoreArchive = async (table: 'members' | 'contacts' | 'volunteers') => {
+    const res = await fetch('/api/admin/audit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'restore_archive', table }),
+    });
+    const d = await res.json();
+    if (res.ok) {
+      alert(`Restored ${d.restored} archived ${table} record(s).`);
+      fetchData();
+    } else {
+      alert(d.error || 'No archived records found.');
+    }
+  };
+
+  const handleCreateAdminUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreatedAdminInfo(null);
+    const res = await fetch('/api/admin/audit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'create_admin_user',
+        name: newAdminName,
+        email: newAdminEmail,
+        role: newAdminRole,
+      }),
+    });
+    const d = await res.json();
+    if (res.ok && d.user) {
+      setCreatedAdminInfo(d.user);
+      setNewAdminName('');
+      setNewAdminEmail('');
+      fetchData();
+    } else {
+      alert(d.error || 'Failed to register admin user.');
+    }
+  };
+
+  const handleMergedMediaUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!mediaFile) {
+      setMediaMsg('⚠️ Please select an image file from your device.');
+      return;
+    }
+    setMediaUploading(true);
+    setMediaMsg('⏳ Uploading image from device...');
+    try {
+      const fd = new FormData();
+      fd.append('files', mediaFile);
+      const upRes = await fetch('/api/upload', { method: 'POST', body: fd });
+      const upData = await upRes.json();
+      if (!upRes.ok || !upData.files?.[0]) {
+        throw new Error(upData.error || 'Upload failed');
+      }
+      const imageUrl = upData.files[0];
+      const saveRes = await fetch('/api/admin/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          table: 'media',
+          data: { title: mediaTitle, media_type: mediaType, image_url: imageUrl, description: mediaDesc },
+        }),
+      });
+      if (!saveRes.ok) throw new Error('Failed to publish media to gallery.');
+      setMediaMsg('✅ Media uploaded and published to the main website (/media)!');
+      setMediaTitle('');
+      setMediaDesc('');
+      setMediaFile(null);
+      fetchData();
+    } catch (err: any) {
+      setMediaMsg(`⚠️ ${err.message || 'Upload error'}`);
+    } finally {
+      setMediaUploading(false);
     }
   };
 
@@ -475,8 +595,7 @@ export default function AdminDashboard() {
             { id: 'governance', label: `IT & Dev Governance` },
             { id: 'contacts', label: `Inquiries (${filteredContacts.length})` },
             { id: 'volunteers', label: `Volunteers (${filteredVolunteers.length})` },
-            { id: 'media', label: `Media (${media.length})` },
-            { id: 'upload', label: `📤 Upload` },
+            { id: 'media', label: `📤 Media & Upload (${media.length})` },
             { id: 'add_member', label: `+ Add Member` },
           ].map((tab) => (
             <button
@@ -523,6 +642,16 @@ export default function AdminDashboard() {
                     <span style={{ fontSize: '0.82rem', color: '#ffeb3b', padding: '8px 12px', background: 'rgba(255,235,59,0.1)', borderRadius: '8px' }}>
                       🔒 Unmasked Bulk Export restricted to Super Admin
                     </span>
+                  )}
+                  {perms?.canDeleteOrArchive && (
+                    <>
+                      <button onClick={() => handleClearTable('members')} style={{ background: '#d9534f', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 14px', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
+                        🗑️ Delete All
+                      </button>
+                      <button onClick={() => handleRestoreArchive('members')} style={{ background: '#3cd070', color: '#000', border: 'none', borderRadius: '8px', padding: '8px 14px', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
+                        ♻️ Retrieve Old Data
+                      </button>
+                    </>
                   )}
                 </div>
               </div>
@@ -576,7 +705,7 @@ export default function AdminDashboard() {
                               Consent: {m.consent_timestamp ? new Date(m.consent_timestamp).toLocaleDateString() : 'Logged'}
                             </div>
                           </td>
-                          <td style={{ padding: '10px' }}>
+                          <td style={{ padding: '10px', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                             {perms?.canRevealPII ? (
                               <button
                                 type="button"
@@ -596,6 +725,15 @@ export default function AdminDashboard() {
                               </button>
                             ) : (
                               <span style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.6)' }}>Masked</span>
+                            )}
+                            {perms?.canDeleteOrArchive && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteRecord('members', m.id, m.name)}
+                                style={{ background: '#d9534f', color: '#fff', border: 'none', borderRadius: '6px', padding: '5px 8px', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer' }}
+                              >
+                                🗑️
+                              </button>
                             )}
                           </td>
                         </tr>
@@ -700,7 +838,7 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              <div style={{ background: 'rgba(0,0,0,0.45)', padding: '22px', borderRadius: '12px', border: '1px solid rgba(60,208,112,0.35)' }}>
+              <div style={{ background: 'rgba(0,0,0,0.45)', padding: '22px', borderRadius: '12px', border: '1px solid rgba(60,208,112,0.35)', marginBottom: '24px' }}>
                 <h3 style={{ color: '#3cd070', fontSize: '1.05rem', marginBottom: '10px' }}>3. Mandatory Handover &amp; Post-Development Revocation Checklist</h3>
                 <ol style={{ paddingLeft: '20px', fontSize: '0.88rem', lineHeight: 1.75, color: 'rgba(255,255,255,0.9)' }}>
                   <li>Transfer primary Organization Owner ownership of GitHub repository, Vercel project, and Supabase project to official SDP Kenya accounts (`sdpkenya@gmail.com`).</li>
@@ -709,6 +847,50 @@ export default function AdminDashboard() {
                   <li>Sign formal Handover Certificate between Lead Developer and SDP Secretary-General / Executive Director at Lwande Apartment, Room 52, Kakamega.</li>
                 </ol>
               </div>
+
+              {perms?.canManageGovernance && (
+                <div style={{ background: 'rgba(0,0,0,0.45)', padding: '22px', borderRadius: '12px', border: '1px solid #ff0090' }}>
+                  <h3 style={{ color: '#ffeb3b', fontSize: '1.05rem', marginBottom: '8px' }}>
+                    4. Register Authorized Backend Users (Auto-Generated Passwords)
+                  </h3>
+                  <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.85)', marginBottom: '14px' }}>
+                    Register the other two authorized backend roles (Standard Admin or Registration Clerk). The system automatically generates a secure password they can use immediately on the Admin Login screen.
+                  </p>
+                  <form onSubmit={handleCreateAdminUser} className="contact-form">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      <input placeholder="Official Full Name *" value={newAdminName} onChange={(e) => setNewAdminName(e.target.value)} required />
+                      <input type="email" placeholder="Official Email *" value={newAdminEmail} onChange={(e) => setNewAdminEmail(e.target.value)} required />
+                      <select value={newAdminRole} onChange={(e) => setNewAdminRole(e.target.value as any)}>
+                        <option value="admin">Standard Secretariat Admin</option>
+                        <option value="registration_clerk">Registration Clerk</option>
+                      </select>
+                    </div>
+                    <button type="submit" className="cta-button" style={{ padding: '10px 20px', fontSize: '0.88rem' }}>
+                      🔑 Register User &amp; Auto-Generate Password
+                    </button>
+                  </form>
+                  {createdAdminInfo && (
+                    <div style={{ marginTop: '14px', padding: '14px', background: 'rgba(60,208,112,0.15)', border: '1px solid #3cd070', borderRadius: '10px' }}>
+                      <p style={{ margin: 0, fontWeight: 700, color: '#3cd070' }}>
+                        ✅ Registered {createdAdminInfo.name} ({createdAdminInfo.role})
+                      </p>
+                      <p style={{ margin: '6px 0 0', fontSize: '0.92rem', color: '#ffeb3b' }}>
+                        Auto-Generated Login Password: <code>{createdAdminInfo.generatedPassword}</code> (Share securely with the user)
+                      </p>
+                    </div>
+                  )}
+                  {adminUsers.length > 0 && (
+                    <div style={{ marginTop: '16px' }}>
+                      <strong style={{ fontSize: '0.85rem', color: '#3bd8f7' }}>Registered Authorized Users ({adminUsers.length}):</strong>
+                      <ul style={{ marginTop: '6px', paddingLeft: '18px', fontSize: '0.84rem' }}>
+                        {adminUsers.map((u) => (
+                          <li key={u.id}>{u.name} ({u.email}) — Role: <strong>{u.role}</strong></li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
@@ -717,9 +899,21 @@ export default function AdminDashboard() {
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
                 <h2 style={{ fontSize: '1.2rem' }}>Contact Inquiries ({filteredContacts.length})</h2>
-                <button onClick={() => exportToCSV('contacts')} className="cta-button" style={{ fontSize: '0.85rem', padding: '8px 16px' }}>
-                  📥 Export Inquiries CSV
-                </button>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button onClick={() => exportToCSV('contacts')} className="cta-button" style={{ fontSize: '0.85rem', padding: '8px 16px' }}>
+                    📥 Export Inquiries CSV
+                  </button>
+                  {perms?.canDeleteOrArchive && (
+                    <>
+                      <button onClick={() => handleClearTable('contacts')} style={{ background: '#d9534f', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 14px', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
+                        🗑️ Delete All
+                      </button>
+                      <button onClick={() => handleRestoreArchive('contacts')} style={{ background: '#3cd070', color: '#000', border: 'none', borderRadius: '8px', padding: '8px 14px', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
+                        ♻️ Retrieve Old Data
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -758,65 +952,83 @@ export default function AdminDashboard() {
 
           {/* VOLUNTEERS TAB */}
           {activeTab === 'volunteers' && (
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                <thead>
-                  <tr style={{ borderBottom: '2px solid #ffa500', textAlign: 'left' }}>
-                    <th style={{ padding: '10px' }}>Name</th>
-                    <th style={{ padding: '10px' }}>Contact</th>
-                    <th style={{ padding: '10px' }}>Skills &amp; Constituency</th>
-                    <th style={{ padding: '10px' }}>County</th>
-                    <th style={{ padding: '10px' }}>Date</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredVolunteers.map((v) => (
-                    <tr key={v.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                      <td style={{ padding: '10px', fontWeight: 600 }}>{v.name}</td>
-                      <td style={{ padding: '10px' }}>{v.phone} · {v.email}</td>
-                      <td style={{ padding: '10px' }}>{v.skills} ({v.availability})</td>
-                      <td style={{ padding: '10px' }}>{v.county}</td>
-                      <td style={{ padding: '10px' }}>{new Date(v.created_at).toLocaleDateString()}</td>
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
+                <h2 style={{ fontSize: '1.2rem' }}>Volunteers ({filteredVolunteers.length})</h2>
+                {perms?.canDeleteOrArchive && (
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button onClick={() => handleClearTable('volunteers')} style={{ background: '#d9534f', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 14px', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
+                      🗑️ Delete All
+                    </button>
+                    <button onClick={() => handleRestoreArchive('volunteers')} style={{ background: '#3cd070', color: '#000', border: 'none', borderRadius: '8px', padding: '8px 14px', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }}>
+                      ♻️ Retrieve Old Data
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '2px solid #ffa500', textAlign: 'left' }}>
+                      <th style={{ padding: '10px' }}>Name</th>
+                      <th style={{ padding: '10px' }}>Contact</th>
+                      <th style={{ padding: '10px' }}>Skills &amp; Constituency</th>
+                      <th style={{ padding: '10px' }}>County</th>
+                      <th style={{ padding: '10px' }}>Date</th>
+                      {perms?.canDeleteOrArchive && <th style={{ padding: '10px' }}>Action</th>}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {filteredVolunteers.map((v) => (
+                      <tr key={v.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+                        <td style={{ padding: '10px', fontWeight: 600 }}>{v.name}</td>
+                        <td style={{ padding: '10px' }}>{v.phone} · {v.email}</td>
+                        <td style={{ padding: '10px' }}>{v.skills} ({v.availability})</td>
+                        <td style={{ padding: '10px' }}>{v.county}</td>
+                        <td style={{ padding: '10px' }}>{new Date(v.created_at).toLocaleDateString()}</td>
+                        {perms?.canDeleteOrArchive && (
+                          <td style={{ padding: '10px' }}>
+                            <button onClick={() => handleDeleteRecord('volunteers', v.id, v.name)} style={{ background: '#d9534f', color: '#fff', border: 'none', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem' }}>
+                              Delete
+                            </button>
+                          </td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
 
-          {/* MEDIA TAB */}
+          {/* MERGED MEDIA & DIRECT DEVICE UPLOAD TAB */}
           {activeTab === 'media' && (
             <div>
               {perms?.canManageMediaAndInquiries && (
-                <form
-                  className="contact-form"
-                  style={{ marginBottom: '24px' }}
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const payload = Object.fromEntries(new FormData(e.currentTarget).entries());
-                    const res = await fetch('/api/admin/data', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ table: 'media', data: payload }),
-                    });
-                    if (res.ok) {
-                      (e.target as HTMLFormElement).reset();
-                      fetchData();
-                    }
-                  }}
-                >
-                  <h3 style={{ fontSize: '1rem', marginBottom: '10px', color: '#9c27b0' }}>Add Media / Merchandise</h3>
+                <form onSubmit={handleMergedMediaUpload} className="contact-form" style={{ marginBottom: '24px', background: 'rgba(0,0,0,0.35)', padding: '22px', borderRadius: '12px', border: '1px solid #9c27b0' }}>
+                  <h3 style={{ fontSize: '1.05rem', marginBottom: '10px', color: '#ffeb3b' }}>
+                    📤 Upload Media Directly from Device (Published Live to /media)
+                  </h3>
                   <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' }}>
-                    <input type="text" name="title" placeholder="Title" required style={{ flex: 1, minWidth: '200px' }} />
-                    <select name="media_type" required style={{ flex: 1, minWidth: '180px' }}>
-                      <option value="picture">Picture / Image</option>
+                    <input type="text" placeholder="Title / Caption *" value={mediaTitle} onChange={(e) => setMediaTitle(e.target.value)} required style={{ flex: 1, minWidth: '200px' }} />
+                    <select value={mediaType} onChange={(e) => setMediaType(e.target.value)} required style={{ flex: 1, minWidth: '180px' }}>
+                      <option value="picture">Picture / Event Photo</option>
                       <option value="merchandise">Merchandise</option>
                       <option value="advertisement">Advertisement</option>
                     </select>
                   </div>
-                  <input type="text" name="image_url" placeholder="Image URL" required style={{ width: '100%', marginBottom: '12px' }} />
-                  <textarea name="description" placeholder="Description" rows={2} style={{ width: '100%', marginBottom: '12px' }} />
-                  <button type="submit" className="cta-button" style={{ background: '#9c27b0' }}>+ Add Media</button>
+                  <input
+                    type="file"
+                    accept=".png,.jpg,.jpeg,.webp,.svg"
+                    onChange={(e) => setMediaFile(e.target.files?.[0] || null)}
+                    required
+                    style={{ width: '100%', marginBottom: '12px', padding: '10px', background: '#fff', color: '#000', borderRadius: '8px' }}
+                  />
+                  <textarea placeholder="Description (optional)" value={mediaDesc} onChange={(e) => setMediaDesc(e.target.value)} rows={2} style={{ width: '100%', marginBottom: '12px' }} />
+                  <button type="submit" disabled={mediaUploading} className="cta-button" style={{ background: '#9c27b0' }}>
+                    {mediaUploading ? '⏳ Uploading...' : '📤 Upload & Publish to Main Website'}
+                  </button>
+                  {mediaMsg && <p style={{ marginTop: '10px', fontWeight: 700, color: mediaMsg.startsWith('✅') ? '#3cd070' : '#ffeb3b' }}>{mediaMsg}</p>}
                 </form>
               )}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -835,8 +1047,6 @@ export default function AdminDashboard() {
               </div>
             </div>
           )}
-
-          {activeTab === 'upload' && <AdminUploadPage />}
 
           {/* ADD MEMBER TAB (FULL VALIDATED FORM PPM1) */}
           {activeTab === 'add_member' && (

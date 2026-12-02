@@ -48,14 +48,32 @@ export async function GET() {
       console.warn('Media table fetch error:', mediaError);
     }
 
-    // Separate normal contact inquiries vs. document requests vs. consent/audit logs
+    // Separate normal contact inquiries vs. document requests vs. consent/audit logs vs. admin users
     const contacts: any[] = [];
     const docRequests: any[] = [];
     const auditLogs: any[] = [];
+    const adminUsers: any[] = [];
 
     for (const c of rawContacts || []) {
       const subj = c.subject || '';
-      if (subj.startsWith('DOC_REQUEST |')) {
+      if (subj.startsWith('ARCHIVE_BACKUP |')) {
+        continue;
+      } else if (subj.startsWith('ADMIN_USER |')) {
+        if (session.role === 'super_admin') {
+          try {
+            const parsed = JSON.parse(c.message);
+            adminUsers.push({
+              id: c.id,
+              name: parsed.name,
+              email: parsed.email,
+              role: parsed.role,
+              created_at: parsed.created_at || c.created_at,
+            });
+          } catch {
+            // ignore
+          }
+        }
+      } else if (subj.startsWith('DOC_REQUEST |')) {
         try {
           const parsed = JSON.parse(c.message);
           docRequests.push({ id: c.id, created_at: c.created_at, ...parsed });
@@ -150,6 +168,7 @@ export async function GET() {
       media: media || [],
       docRequests,
       auditLogs,
+      adminUsers,
     });
   } catch (error) {
     console.error('Fetch Admin Data Error:', error);

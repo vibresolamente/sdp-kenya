@@ -66,12 +66,13 @@ export default function MemberLogin() {
             </p>
           </div>
 
-          <form onSubmit={handleLogin} className="contact-form">
+          <form onSubmit={handleLogin} className="contact-form" autoComplete="off">
             <label style={{ display: 'block', color: '#ffffff', fontSize: '0.85rem', fontWeight: 600, marginBottom: '6px' }}>
               National ID / Passport No. or Email
             </label>
             <input 
               type="text" 
+              name="member_login_id"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               placeholder="e.g. 12345678 or name@example.com" 
@@ -86,6 +87,7 @@ export default function MemberLogin() {
             <div style={{ position: 'relative', width: '100%', marginBottom: '16px' }}>
               <input 
                 type={showPassword ? "text" : "password"} 
+                name="member_login_secret"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your member password" 

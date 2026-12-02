@@ -134,12 +134,14 @@ export default function MembershipPage() {
                 </p>
               </div>
 
-              <form onSubmit={handleLogin}>
+              <form onSubmit={handleLogin} autoComplete="off">
                 <label style={{ display: 'block', color: '#ffffff', fontSize: '0.85rem', fontWeight: 600, marginBottom: '6px' }}>
                   National ID Number or Email
                 </label>
                 <input
                   type="text"
+                  name="member_portal_id"
+                  autoComplete="off"
                   placeholder="Enter your National ID or Email"
                   value={idNumber}
                   onChange={(e) => setIdNumber(e.target.value)}
@@ -153,6 +155,8 @@ export default function MembershipPage() {
                 <div style={{ position: 'relative', width: '100%', marginBottom: '16px' }}>
                   <input
                     type={showPassword ? 'text' : 'password'}
+                    name="member_portal_secret"
+                    autoComplete="new-password"
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}

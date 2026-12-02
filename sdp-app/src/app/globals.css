@@ -1362,9 +1362,8 @@ body.high-contrast .contact-form textarea {
    15. PRINT STYLES FOR DIGITAL MEMBERSHIP CARD
    ================================================== */
 @media print {
-    *, *:before, *:after {
+    * {
         -webkit-print-color-adjust: exact !important;
-        color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
 

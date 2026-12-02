@@ -120,7 +120,16 @@ export default function Contact() {
                 </p>
                 <button
                   type="button"
-                  onClick={() => setInquiryDept('ICT & Digital Portal Support')}
+                  onClick={() => {
+                    setInquiryDept('ICT & Digital Portal Support');
+                    const el = document.getElementById('inquiry-form-box');
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    const subj = document.getElementById('inquiry-subject-input') as HTMLInputElement | null;
+                    if (subj) {
+                      if (!subj.value) subj.value = 'ICT & Digital Portal Support Request';
+                      setTimeout(() => subj.focus(), 350);
+                    }
+                  }}
                   className="cta-button"
                   style={{ padding: '7px 14px', fontSize: '0.82rem', marginTop: '6px', background: '#0077aa' }}
                 >
@@ -138,7 +147,7 @@ export default function Contact() {
               </div>
             </div>
 
-            <div className="contact-form-container">
+            <div id="inquiry-form-box" className="contact-form-container">
               <h2>Send an Inquiry</h2>
               <form className="contact-form" onSubmit={handleSubmit}>
                 <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, marginBottom: '6px', color: '#ffeb3b' }}>
@@ -158,7 +167,7 @@ export default function Contact() {
 
                 <input type="text" name="name" placeholder="Your Full Name *" required />
                 <input type="email" name="email" placeholder="Your Email Address *" required />
-                <input type="text" name="subject" placeholder="Subject of Inquiry *" required />
+                <input id="inquiry-subject-input" type="text" name="subject" placeholder="Subject of Inquiry *" required />
                 <textarea name="message" placeholder="Your Message for CHANGE..." rows={6} required></textarea>
 
                 <button type="submit" className="cta-button">Send Inquiry</button>
