@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { SDP_CORE_DOCUMENTS, SDP_HEAD_OFFICE } from '@/lib/documentsData';
 
@@ -8,6 +8,16 @@ const THREE_DOCS = SDP_CORE_DOCUMENTS.slice(0, 3);
 
 export default function DocumentsPage() {
   const [expandedDocId, setExpandedDocId] = useState<string | null>('constitution');
+  const [uploadedDocs, setUploadedDocs] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetch('/api/media', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : { media: [] }))
+      .then((d) => {
+        setUploadedDocs((d.media || []).filter((m: any) => m.media_type === 'document'));
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <>
@@ -114,6 +124,23 @@ export default function DocumentsPage() {
               );
             })}
           </div>
+
+          {uploadedDocs.length > 0 && (
+            <div style={{ marginBottom: '36px' }}>
+              <h3 style={{ color: '#3bd8f7', marginBottom: '14px' }}>📂 Additional Secretariat Uploaded Documents</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {uploadedDocs.map((doc) => (
+                  <div key={doc.id} className="bg-surface" style={{ padding: '20px', borderRadius: '12px', border: '1px solid rgba(59,216,247,0.3)' }}>
+                    <h4 style={{ color: '#ffeb3b', marginBottom: '6px' }}>{doc.title}</h4>
+                    {doc.description && <p style={{ fontSize: '0.88rem', marginBottom: '12px', color: 'rgba(255,255,255,0.88)' }}>{doc.description}</p>}
+                    <a href={doc.image_url} target="_blank" rel="noopener noreferrer" download className="cta-button" style={{ padding: '8px 16px', fontSize: '0.85rem' }}>
+                      📥 Download Document
+                    </a>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* OFFICIAL RECORD DETAILS */}
           <div className="official-record" style={{ background: 'rgba(0, 0, 0, 0.45)', padding: '28px', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.25)' }}>

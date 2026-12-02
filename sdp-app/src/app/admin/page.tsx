@@ -1025,11 +1025,12 @@ export default function AdminDashboard() {
                       <option value="picture">Picture / Event Photo</option>
                       <option value="merchandise">Merchandise</option>
                       <option value="advertisement">Advertisement</option>
+                      <option value="document">Official Document (PDF/DOC/DOCX)</option>
                     </select>
                   </div>
                   <input
                     type="file"
-                    accept=".png,.jpg,.jpeg,.webp,.svg"
+                    accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.doc,.docx,.txt"
                     onChange={(e) => setMediaFile(e.target.files?.[0] || null)}
                     required
                     style={{ width: '100%', marginBottom: '12px', padding: '10px', background: '#fff', color: '#000', borderRadius: '8px' }}
