@@ -300,15 +300,25 @@ export default function AdminDashboard() {
       setMediaMsg('⚠️ Please select an image file from your device.');
       return;
     }
+    if (mediaFile.size > 4.2 * 1024 * 1024) {
+      setMediaMsg('⚠️ File is larger than 4.2 MB (Vercel upload limit). Please resize/compress the image and try again.');
+      return;
+    }
     setMediaUploading(true);
     setMediaMsg('⏳ Uploading image from device...');
     try {
       const fd = new FormData();
       fd.append('files', mediaFile);
       const upRes = await fetch('/api/upload', { method: 'POST', body: fd });
-      const upData = await upRes.json();
+      const rawText = await upRes.text();
+      let upData: any = {};
+      try {
+        upData = JSON.parse(rawText);
+      } catch {
+        throw new Error(`Upload error (${upRes.status}): ${rawText.slice(0, 120)}`);
+      }
       if (!upRes.ok || !upData.files?.[0]) {
-        throw new Error(upData.error || 'Upload failed');
+        throw new Error(upData.error || `Upload failed (${upRes.status})`);
       }
       const imageUrl = upData.files[0];
       const saveRes = await fetch('/api/admin/data', {
