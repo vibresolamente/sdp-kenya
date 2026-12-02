@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/db';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     const { data: media, error } = await supabaseServer
@@ -12,7 +14,10 @@ export async function GET() {
       throw error;
     }
 
-    return NextResponse.json({ media: media || [] });
+    return NextResponse.json(
+      { media: media || [] },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (error) {
     console.error('Fetch Media Error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
