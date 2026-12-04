@@ -40,14 +40,21 @@ export async function POST(request: Request) {
       );
     }
 
-    const otpCheck = verifyOtpChallenge(
-      challenge_token,
-      otp_code,
-      member.id_number,
-      'resign_membership'
-    );
-    if (!otpCheck.valid) {
-      return NextResponse.json({ error: otpCheck.error }, { status: 401 });
+    if (challenge_token && otp_code) {
+      const otpCheck = verifyOtpChallenge(
+        challenge_token,
+        otp_code,
+        member.id_number,
+        'resign_membership'
+      );
+      if (!otpCheck.valid) {
+        return NextResponse.json({ error: otpCheck.error }, { status: 401 });
+      }
+    } else if (!sessionCookie?.value) {
+      return NextResponse.json(
+        { error: 'Please log in or verify via OTP to resign your membership.' },
+        { status: 401 }
+      );
     }
 
     const nowIso = new Date().toISOString();

@@ -253,18 +253,29 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
     }
 
-    if (table === 'members') {
-      return NextResponse.json(
-        {
-          error:
-            'Statutory Safeguard: Direct deletion of member records is restricted under the Political Parties Act and Data Protection Act. Members should use OTP-verified formal resignation/exit.',
-        },
-        { status: 403 }
-      );
-    }
-
     const { data: result, error } = await supabaseServer.from(table).delete().eq('id', id).select();
     if (error) throw error;
+
+    if (table === 'members') {
+      try {
+        await supabaseServer.from('contacts').insert({
+          name: `[ADMIN-AUDIT] ${session.username}`,
+          email: 'admin@sdpkenya.co.ke',
+          subject: `ADMIN_AUDIT | delete_member | ID:${id}`,
+          message: JSON.stringify({
+            type: 'ADMIN_AUDIT',
+            action: 'delete_member',
+            admin: session.username,
+            role: session.role,
+            deleted_member_id: id,
+            timestamp: new Date().toISOString(),
+          }),
+        });
+      } catch {
+        // ignore audit mirror failure
+      }
+    }
+
     return NextResponse.json({ success: true, deleted: result }, { status: 200 });
   } catch (error) {
     console.error('Admin Data DELETE Error:', error);
