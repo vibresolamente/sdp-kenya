@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 import fs from 'fs';
 import path from 'path';
 import { getAdminSession } from '@/lib/adminAuth';
+import { supabaseServer } from '@/lib/db';
 
 const DOC_FILES: Record<string, { filename: string; downloadName: string; contentType: string }> = {
   constitution: {
@@ -33,7 +35,49 @@ export async function GET(request: Request) {
 
     if (id === 'constitution') {
       const adminSession = await getAdminSession();
-      if (!adminSession) {
+      let authorized = Boolean(adminSession);
+
+      if (!authorized) {
+        let lookupId = (searchParams.get('id_number') || '').trim();
+        let lookupPhone = (searchParams.get('phone') || '').trim();
+
+        const memberCookie = cookies().get('sdp_member_session');
+        if (memberCookie?.value) {
+          const { data: memberRow } = await supabaseServer
+            .from('members')
+            .select('id_number, phone')
+            .eq('id', parseInt(memberCookie.value, 10))
+            .maybeSingle();
+          if (memberRow) {
+            lookupId = lookupId || (memberRow.id_number || '').trim();
+            lookupPhone = lookupPhone || (memberRow.phone || '').trim();
+          }
+        }
+
+        if (lookupId || lookupPhone) {
+          const { data: reqRows } = await supabaseServer
+            .from('contacts')
+            .select('message')
+            .like('subject', 'DOC_REQUEST |%')
+            .order('created_at', { ascending: false })
+            .limit(100);
+
+          authorized = (reqRows || []).some((r: any) => {
+            try {
+              const p = JSON.parse(r.message);
+              if (p.document_id !== 'constitution') return false;
+              if (p.status !== 'Approved (Full Access Granted)') return false;
+              const idMatch = lookupId && p.member_id_number && String(p.member_id_number).trim() === lookupId;
+              const phoneMatch = lookupPhone && p.requester_phone && String(p.requester_phone).trim() === lookupPhone;
+              return Boolean(idMatch || phoneMatch);
+            } catch {
+              return false;
+            }
+          });
+        }
+      }
+
+      if (!authorized) {
         return NextResponse.json(
           { error: 'The SDP Kenya Constitution is confidential. Admin authorization is required to download the full document.' },
           { status: 403 }
