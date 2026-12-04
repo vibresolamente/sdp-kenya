@@ -130,7 +130,10 @@ export async function POST(request: Request) {
             subject: `ARCHIVE_BACKUP | ${table}`,
             message: JSON.stringify({ table, records: [existing], archived_at: new Date().toISOString() }),
           });
-          await supabaseServer.from(table).delete().eq('id', id);
+          const { error: delErr } = await supabaseServer.from(table).delete().eq('id', id);
+          if (delErr) {
+            return NextResponse.json({ error: delErr.message }, { status: 500 });
+          }
         }
         return NextResponse.json({ success: true });
       }
