@@ -204,6 +204,15 @@ export async function POST(request: Request) {
           { status: 403 }
         );
       }
+      if (action === 'delete_record' && table && payload.id) {
+        const { data: result, error } = await supabaseServer
+          .from(table)
+          .delete()
+          .eq('id', payload.id)
+          .select();
+        if (error) throw error;
+        return NextResponse.json({ success: true, deleted: result }, { status: 200 });
+      }
       const tableMap: Record<string, string> = {
         clear_contacts: 'contacts',
         clear_volunteers: 'volunteers',

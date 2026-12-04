@@ -78,15 +78,6 @@ export async function POST(request: Request) {
       },
     ];
 
-    const { data: updated, error: updateErr } = await supabaseServer
-      .from('members')
-      .update({ message: encodeMemberMessage(meta) })
-      .eq('id', member.id)
-      .select('*')
-      .single();
-
-    if (updateErr) throw updateErr;
-
     try {
       await supabaseServer.from('contacts').insert({
         name: `[CONSENT-AUDIT] ${member.name}`,
@@ -107,7 +98,14 @@ export async function POST(request: Request) {
       // ignore mirror log failure
     }
 
-    const enriched = enrichMemberRecord(updated);
+    // Automatically delete exited member from recruits/members table
+    const { error: deleteErr } = await supabaseServer
+      .from('members')
+      .delete()
+      .eq('id', member.id);
+    if (deleteErr) throw deleteErr;
+
+    const enriched = enrichMemberRecord({ ...member, message: encodeMemberMessage(meta) });
     delete enriched.password;
 
     return NextResponse.json({
