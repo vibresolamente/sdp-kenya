@@ -259,13 +259,13 @@ export async function DELETE(request: Request) {
     if (table === 'members') {
       try {
         await supabaseServer.from('contacts').insert({
-          name: `[ADMIN-AUDIT] ${session.username}`,
+          name: `[ADMIN-AUDIT] ${session.role}`,
           email: 'admin@sdpkenya.co.ke',
           subject: `ADMIN_AUDIT | delete_member | ID:${id}`,
           message: JSON.stringify({
             type: 'ADMIN_AUDIT',
             action: 'delete_member',
-            admin: session.username,
+            admin: session.role,
             role: session.role,
             deleted_member_id: id,
             timestamp: new Date().toISOString(),
