@@ -102,15 +102,26 @@ export default function DocumentsPage() {
                     </div>
                   )}
 
-                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                    <a
-                      href={`/api/documents/download?id=${encodeURIComponent(doc.id)}`}
-                      download
-                      className="cta-button"
-                      style={{ padding: '10px 20px', fontSize: '0.9rem' }}
-                    >
-                      📥 Download Official Document
-                    </a>
+                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                    {doc.id === 'constitution' ? (
+                      <a
+                        href="/contact"
+                        className="cta-button"
+                        style={{ padding: '10px 20px', fontSize: '0.9rem', background: '#7c2d12', border: '1px solid #fdba74' }}
+                        title="Full constitution is confidential and requires admin authorization"
+                      >
+                        🔒 Confidential — Request Admin Authorization
+                      </a>
+                    ) : (
+                      <a
+                        href={`/api/documents/download?id=${encodeURIComponent(doc.id)}`}
+                        download
+                        className="cta-button"
+                        style={{ padding: '10px 20px', fontSize: '0.9rem' }}
+                      >
+                        📥 Download Official Document
+                      </a>
+                    )}
                     <button
                       type="button"
                       onClick={() => setExpandedDocId(isExpanded ? null : doc.id)}

@@ -14,6 +14,7 @@ interface MediaItem {
 export default function MediaGalleryPage() {
   const [media, setMedia] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [zoomedImage, setZoomedImage] = useState<{ src: string; alt: string } | null>(null);
 
   useEffect(() => {
     const fetchMedia = async () => {
@@ -80,7 +81,9 @@ export default function MediaGalleryPage() {
                           <img
                             src={item.image_url}
                             alt={item.title}
-                            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                            onClick={() => setZoomedImage({ src: item.image_url, alt: item.title })}
+                            title="Click to zoom in"
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', cursor: 'zoom-in' }}
                           />
                         )}
                         <div
@@ -135,6 +138,20 @@ export default function MediaGalleryPage() {
           )}
         </div>
       </section>
+
+      {zoomedImage && (
+        <div
+          onClick={() => setZoomedImage(null)}
+          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.9)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', cursor: 'zoom-out' }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={zoomedImage.src}
+            alt={zoomedImage.alt}
+            style={{ maxWidth: '95vw', maxHeight: '90vh', borderRadius: '12px', objectFit: 'contain', boxShadow: '0 20px 60px rgba(0,0,0,0.8)' }}
+          />
+        </div>
+      )}
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { getAdminSession } from '@/lib/adminAuth';
 
 const DOC_FILES: Record<string, { filename: string; downloadName: string; contentType: string }> = {
   constitution: {
@@ -28,6 +29,16 @@ export async function GET(request: Request) {
 
     if (!doc) {
       return NextResponse.json({ error: 'Document not found.' }, { status: 404 });
+    }
+
+    if (id === 'constitution') {
+      const adminSession = await getAdminSession();
+      if (!adminSession) {
+        return NextResponse.json(
+          { error: 'The SDP Kenya Constitution is confidential. Admin authorization is required to download the full document.' },
+          { status: 403 }
+        );
+      }
     }
 
     const candidates = [

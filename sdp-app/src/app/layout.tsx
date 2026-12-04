@@ -5,6 +5,7 @@ import "../design.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AccessibilityWidget from "@/components/AccessibilityWidget";
+import MembershipAiAssistant from "@/components/MembershipAiAssistant";
 import { LanguageProvider } from "@/lib/LanguageContext";
 
 const montserrat = Montserrat({
@@ -44,6 +45,7 @@ export default function RootLayout({
           </main>
           <Footer />
           <AccessibilityWidget />
+          <MembershipAiAssistant />
         </LanguageProvider>
       </body>
     </html>

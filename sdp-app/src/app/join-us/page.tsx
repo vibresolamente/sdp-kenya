@@ -653,9 +653,9 @@ export default function JoinUs() {
                       <input
                         type="tel"
                         placeholder={isDiaspora ? 'e.g. +447911123456' : 'e.g. 0712345678'}
-                        maxLength={15}
                         value={phone}
-                        onChange={(e) => setPhone(e.target.value.replace(/[^\d+]/g, ''))}
+                        maxLength={13}
+                        onChange={(e) => setPhone(e.target.value.replace(/[^\d+]/g, '').slice(0, 13))}
                         required
                         style={inputStyle}
                       />

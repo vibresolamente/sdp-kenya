@@ -50,7 +50,13 @@ export default function SearchPage() {
             <label htmlFor="site-search-input" style={{ display: 'block', fontWeight: 700, marginBottom: '10px', color: '#ffeb3b' }}>
               🔍 Search Documents, Manifesto, FAQs &amp; Services
             </label>
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '20px' }}>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setQuery((prev) => prev.trim());
+              }}
+              style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '20px' }}
+            >
               <input
                 id="site-search-input"
                 type="search"
@@ -68,6 +74,13 @@ export default function SearchPage() {
                   background: '#fff',
                 }}
               />
+              <button
+                type="submit"
+                className="cta-button"
+                style={{ padding: '12px 22px', fontSize: '0.95rem', background: '#0077aa' }}
+              >
+                🔍 Search
+              </button>
               {query && (
                 <button
                   type="button"
@@ -78,7 +91,7 @@ export default function SearchPage() {
                   Clear
                 </button>
               )}
-            </div>
+            </form>
 
             {/* Category filter chips */}
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '24px' }}>

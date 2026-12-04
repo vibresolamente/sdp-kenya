@@ -122,12 +122,14 @@ export default function Header() {
                             <li><Link href="/documents" className={isActive('/documents')} onClick={closeNav}>{t('nav_documents')}</Link></li>
                             <li><Link href="/search" className={isActive('/search')} onClick={closeNav}>🔍 {t('nav_search')}</Link></li>
                             <li><Link href="/leadership" className={isActive('/leadership')} onClick={closeNav}>{t('nav_leadership')}</Link></li>
+                            <li><Link href="/forms" className={isActive('/forms')} onClick={closeNav}>Forms</Link></li>
                             <li><Link href="/contact" className={isActive('/contact')} onClick={closeNav}>{t('nav_contact')}</Link></li>
                             <li><Link href="/privacy" className={isActive('/privacy')} onClick={closeNav}>{t('nav_privacy')}</Link></li>
                             <li><Link href="/join-us" className={`cta-nav-button ${isActive('/join-us')}`} onClick={closeNav}>{t('nav_join_us')}</Link></li>
                             <li><Link href="/membership" className={isActive('/membership')} onClick={closeNav}>{t('nav_membership')}</Link></li>
                             <li><Link href="/volunteer" className={isActive('/volunteer')} onClick={closeNav}>{t('nav_volunteer')}</Link></li>
                             <li><Link href="/media" className={isActive('/media')} onClick={closeNav}>Media</Link></li>
+                            <li><Link href="/#faqs" onClick={closeNav}>FAQs</Link></li>
                         </ul>
                     </nav>
 

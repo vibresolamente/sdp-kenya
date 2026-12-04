@@ -7,6 +7,7 @@ import { SDP_HEAD_OFFICE } from '@/lib/documentsData';
 export default function Contact() {
   const [status, setStatus] = useState('');
   const [inquiryDept, setInquiryDept] = useState('General Secretariat');
+  const [hqZoomed, setHqZoomed] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -192,7 +193,16 @@ export default function Contact() {
                   <strong>{SDP_HEAD_OFFICE.building}</strong>, {SDP_HEAD_OFFICE.street} ({SDP_HEAD_OFFICE.landmarks})
                 </p>
                 <p style={{ margin: '4px 0 0', fontSize: '0.86rem', color: '#3bd8f7' }}>
-                  GPS Coordinates: {SDP_HEAD_OFFICE.lat}° N, {SDP_HEAD_OFFICE.lng}° E · {SDP_HEAD_OFFICE.postalAddress}
+                  GPS Coordinates:{' '}
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${SDP_HEAD_OFFICE.lat},${SDP_HEAD_OFFICE.lng}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: '#3bd8f7', textDecoration: 'underline', fontWeight: 700 }}
+                  >
+                    {SDP_HEAD_OFFICE.lat}° N, {SDP_HEAD_OFFICE.lng}° E
+                  </a>{' '}
+                  · {SDP_HEAD_OFFICE.postalAddress}
                 </p>
               </div>
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -225,13 +235,33 @@ export default function Contact() {
               </div>
             </div>
 
-            <div style={{ marginBottom: '20px', borderRadius: '14px', overflow: 'hidden', border: '2px solid rgba(255,255,255,0.2)', background: '#111' }}>
+            <div
+              style={{ marginBottom: '20px', borderRadius: '14px', overflow: 'hidden', border: '2px solid rgba(255,255,255,0.2)', background: '#111', position: 'relative', cursor: 'zoom-in' }}
+              onClick={() => setHqZoomed(true)}
+              title="Click to zoom in on SDP Kenya National Head Office"
+            >
               <img
                 src="/images/sdp-headquarters.jpg"
                 alt="SDP Kenya National Head Office — Lwande Apartment, Kakamega"
-                style={{ width: '100%', maxHeight: '360px', objectFit: 'cover', display: 'block' }}
+                style={{ width: '100%', maxHeight: '380px', objectFit: 'cover', display: 'block', imageRendering: 'auto' }}
               />
+              <span style={{ position: 'absolute', bottom: '10px', right: '12px', background: 'rgba(0,0,0,0.75)', color: '#fff', padding: '4px 10px', borderRadius: '6px', fontSize: '0.78rem', fontWeight: 700 }}>
+                🔍 Click to Zoom
+              </span>
             </div>
+
+            {hqZoomed && (
+              <div
+                onClick={() => setHqZoomed(false)}
+                style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.9)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', cursor: 'zoom-out' }}
+              >
+                <img
+                  src="/images/sdp-headquarters.jpg"
+                  alt="SDP Kenya National Head Office — Zoomed"
+                  style={{ maxWidth: '95vw', maxHeight: '90vh', borderRadius: '12px', objectFit: 'contain', boxShadow: '0 20px 60px rgba(0,0,0,0.8)' }}
+                />
+              </div>
+            )}
 
             <div style={{ borderRadius: '14px', overflow: 'hidden', border: '2px solid rgba(255,255,255,0.2)', height: '380px', background: '#111' }}>
               <iframe
