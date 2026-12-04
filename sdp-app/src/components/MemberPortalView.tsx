@@ -239,22 +239,42 @@ export default function MemberPortalView({
 
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
               {!isResigned && (
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  style={{
-                    background: 'linear-gradient(135deg, #c40062, #ff3e9d)',
-                    border: 'none',
-                    color: '#ffffff',
-                    padding: '10px 16px',
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    fontSize: '0.86rem',
-                    fontWeight: 700,
-                  }}
-                >
-                  🖨️ Print Card
-                </button>
+                <>
+                  <a
+                    href={`/api/documents/download?id=constitution&id_number=${encodeURIComponent(member.id_number || '')}&phone=${encodeURIComponent(member.phone || '')}`}
+                    download
+                    style={{
+                      background: '#0077aa',
+                      border: '1px solid #3bd8f7',
+                      color: '#ffffff',
+                      padding: '10px 16px',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                      fontSize: '0.86rem',
+                      fontWeight: 700,
+                      textDecoration: 'none',
+                      display: 'inline-block',
+                    }}
+                  >
+                    📥 Download Approved Constitution
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    style={{
+                      background: 'linear-gradient(135deg, #c40062, #ff3e9d)',
+                      border: 'none',
+                      color: '#ffffff',
+                      padding: '10px 16px',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                      fontSize: '0.86rem',
+                      fontWeight: 700,
+                    }}
+                  >
+                    🖨️ Print Card
+                  </button>
+                </>
               )}
               <button
                 type="button"
