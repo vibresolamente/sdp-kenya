@@ -225,6 +225,14 @@ export default function Contact() {
               </div>
             </div>
 
+            <div style={{ marginBottom: '20px', borderRadius: '14px', overflow: 'hidden', border: '2px solid rgba(255,255,255,0.2)', background: '#111' }}>
+              <img
+                src="/images/sdp-headquarters.jpg"
+                alt="SDP Kenya National Head Office — Lwande Apartment, Kakamega"
+                style={{ width: '100%', maxHeight: '360px', objectFit: 'cover', display: 'block' }}
+              />
+            </div>
+
             <div style={{ borderRadius: '14px', overflow: 'hidden', border: '2px solid rgba(255,255,255,0.2)', height: '380px', background: '#111' }}>
               <iframe
                 title="SDP Kenya National Head Office - Lwande Apartment, Kakamega-Kisumu Highway"
